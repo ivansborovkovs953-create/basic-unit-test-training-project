@@ -9,7 +9,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 /**
  * Task 7: Mocking a dependency
@@ -50,6 +57,13 @@ class IntakeServiceTest {
             // TODO: Call service.intake(buddy)
             // TODO: Assert the returned animal has name "Buddy"
             // TODO: Verify that repository.save(buddy) was called exactly once
+            when(repository.save(buddy))
+                    .thenReturn(buddy);
+            Animal result = service.intake(buddy);
+
+            assertThat(result.getName()).isEqualTo("Buddy");
+
+            verify(repository, times(1)).save(buddy);
         }
 
         @Test
@@ -58,6 +72,12 @@ class IntakeServiceTest {
             // TODO: Call service.intake(null)
             // TODO: Assert it throws NullPointerException
             // TODO: Verify that repository.save(any()) was NEVER called
+            assertThrows(
+                    NullPointerException.class,
+                    ()->service.intake(null)
+            );
+
+            verify(repository, never()).save(any());
         }
 
         @Test
@@ -67,6 +87,13 @@ class IntakeServiceTest {
             //   Animal invalid = new Animal("", "Dog", 3, true, LocalDate.now());
             // TODO: Assert that service.intake(invalid) throws IllegalArgumentException
             // TODO: Verify that repository.save(any()) was NEVER called
+            Animal invalid = new Animal("", "Dog", 3, true, LocalDate.now());
+
+            assertThrows(
+                    IllegalArgumentException.class,
+                    ()->service.intake(invalid)
+            );
+            verify(repository, never()).save(any());
         }
     }
 
@@ -82,6 +109,14 @@ class IntakeServiceTest {
             // TODO: Stub repository.findByName("Buddy") to return Optional.of(buddy)
             // TODO: Call service.findByName("Buddy")
             // TODO: Assert result is not null and name equals "Buddy"
+
+            when(repository.findByName("Buddy"))
+                    .thenReturn(Optional.of(buddy));
+
+            Animal result = service.findByName("Buddy");
+
+            assertThat(result).isNotNull();
+            assertThat(result.getName()).isEqualTo("Buddy");
         }
 
         @Test
@@ -90,6 +125,12 @@ class IntakeServiceTest {
             // TODO: Stub repository.findByName("Ghost") to return Optional.empty()
             // TODO: Call service.findByName("Ghost")
             // TODO: Assert result is null
+
+            when(repository.findByName("Ghost"))
+                    .thenReturn(Optional.empty());
+
+            Animal result = service.findByName("Ghost");
+            assertThat(result).isNull();
         }
 
         @Test
@@ -98,6 +139,11 @@ class IntakeServiceTest {
             // TODO: Call service.findByName("")
             // TODO: Assert it throws IllegalArgumentException
             // TODO: Verify repository.findByName(any()) was NEVER called
+            assertThrows(
+                    IllegalArgumentException.class,
+                    ()->service.findByName(""));
+
+            verify(repository, never()).findByName(any());
         }
     }
 
@@ -113,6 +159,14 @@ class IntakeServiceTest {
             // TODO: Stub repository.findBySpecies("Dog") to return List.of(buddy)
             // TODO: Call service.findBySpecies("Dog")
             // TODO: Assert result has size 1 and contains buddy
+
+            when(repository.findBySpecies("Dog"))
+                    .thenReturn(List.of(buddy));
+
+            List<Animal> result = service.findBySpecies("Dog");
+
+            assertThat(result).hasSize(1);
+            assertThat(result).contains(buddy);
         }
 
         @Test
@@ -121,6 +175,10 @@ class IntakeServiceTest {
             // TODO: Call service.findBySpecies("")
             // TODO: Assert result is empty
             // TODO: Verify repository.findBySpecies(any()) was NEVER called
+
+            List<Animal> result = service.findBySpecies("");
+            assertThat(result).isEmpty();
+            verify(repository, never()).findBySpecies(any());
         }
 
         @Test
@@ -129,6 +187,10 @@ class IntakeServiceTest {
             // TODO: Call service.findBySpecies(null)
             // TODO: Assert result is empty
             // TODO: Verify repository.findBySpecies(any()) was NEVER called
+
+            List<Animal> result = service.findBySpecies(null);
+            assertThat(result).isEmpty();
+            verify(repository, never()).findBySpecies(any());
         }
     }
 
@@ -144,6 +206,13 @@ class IntakeServiceTest {
             // TODO: Stub repository.findAll() to return a list of 3 animals
             // TODO: Call service.count()
             // TODO: Assert result equals 3
+
+            when(repository.findAll())
+                    .thenReturn(List.of(buddy,buddy,buddy));
+
+            int result = service.count();
+
+            assertThat(result).isEqualTo(3);
         }
 
         @Test
@@ -152,6 +221,13 @@ class IntakeServiceTest {
             // TODO: Stub repository.findAll() to return List.of()
             // TODO: Call service.count()
             // TODO: Assert result equals 0
+
+            when(repository.findAll())
+                    .thenReturn(List.of());
+
+            int result = service.count();
+
+            assertThat(result).isEqualTo(0);
         }
     }
 }
