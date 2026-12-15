@@ -74,8 +74,8 @@ class AnimalReportWriterTest {
             String content = Files.readString(output, StandardCharsets.UTF_8);
 
             assertThat(content).containsSubsequence("Cat:", "Dog:");
-            assertThat(content).contains("Cat: 1 (1 vaccinated)");
-            assertThat(content).contains("Dog: 2 (1 vaccinated)");
+            assertThat(content).contains("Cat: 1 total, 1 vaccinated");
+            assertThat(content).contains("Dog: 2 total, 1 vaccinated");
         } finally {
             Files.deleteIfExists(output);
         }

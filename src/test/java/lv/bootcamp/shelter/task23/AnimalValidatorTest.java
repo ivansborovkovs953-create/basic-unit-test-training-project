@@ -16,13 +16,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tasks 2 & 3: Parameterized tests and exception tests
- *
+ * <p>
  * Practice:
  * - @ParameterizedTest with @CsvSource
  * - @ValueSource and @NullAndEmptySource
  * - assertThrows with message checks
  * - AssertJ assertThatThrownBy
- *
+ * <p>
  * Instructions:
  * Write tests for AnimalValidator. Each TODO describes one test to write.
  */
@@ -142,7 +142,9 @@ class AnimalValidatorTest {
 
             IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
-                    () -> validator.validate(animal));
+                    () -> validator.validate(animal)
+            );
+            assertTrue(exception.getMessage().contains("must not be blank"));
         }
 
         @Test
@@ -151,9 +153,10 @@ class AnimalValidatorTest {
             // TODO: Create an Animal with valid name but blank species
             // TODO: Verify validate() throws IllegalArgumentException
             Animal animal = new Animal("Buddy", "", 3, true, LocalDate.now());
-            assertThrows(
+            IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
                     () -> validator.validate(animal));
+            assertTrue(exception.getMessage().contains("must not be blank"));
         }
 
         @Test
@@ -162,9 +165,10 @@ class AnimalValidatorTest {
             // TODO: Create an Animal with negative age
             // TODO: Verify validate() throws IllegalArgumentException
             Animal animal = new Animal("Buddy", "Dog", -1, true, LocalDate.now());
-            assertThrows(
+            IllegalArgumentException exception = assertThrows(
                     IllegalArgumentException.class,
                     () -> validator.validate(animal));
+            assertTrue(exception.getMessage().contains("must not be negative"));
         }
 
         @Test

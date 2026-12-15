@@ -13,12 +13,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Task 4: Collection and sorting tests
- *
+ * <p>
  * Practice:
  * - AssertJ list assertions (extracting, containsExactly)
  * - Testing sort order
  * - Testing null/empty input handling
- *
+ * <p>
  * Instructions:
  * Write tests for AnimalSorter. Use AssertJ's extracting() and containsExactly()
  * to verify the order of results.
@@ -50,7 +50,7 @@ class AnimalSorterTest {
         // TODO: Call sorter.sortByAge with [buddy, luna, max, bella]
         // TODO: Use assertThat(result).extracting(Animal::getName)
         //       .containsExactly("Bella", "Luna", "Buddy", "Max")
-        List<Animal> result = sorter.sortByAge(List.of(buddy,luna,max,bella));
+        List<Animal> result = sorter.sortByAge(List.of(buddy, luna, max, bella));
         assertThat(result)
                 .extracting(Animal::getName)
                 .containsExactly("Bella", "Luna", "Buddy", "Max");
@@ -61,7 +61,7 @@ class AnimalSorterTest {
     void shouldReturnEmptyForNullInput() {
         // TODO: Call sorter.sortByAge(null)
         // TODO: Assert result is empty
-        List<Animal> result=sorter.sortByAge(null);
+        List<Animal> result = sorter.sortByAge(null);
         assertThat(result).isEmpty();
     }
 
@@ -93,10 +93,10 @@ class AnimalSorterTest {
     void shouldSortByNameAlphabetically() {
         // TODO: Call sorter.sortByName with [buddy, luna, max, bella]
         // TODO: Verify order is Bella, Buddy, Luna, Max
-        List<Animal> result = sorter.sortByName(List.of(buddy,luna,max,bella));
+        List<Animal> result = sorter.sortByName(List.of(buddy, luna, max, bella));
         assertThat(result)
                 .extracting(Animal::getName)
-                .containsExactly("Bella","Buddy", "Luna", "Max");
+                .containsExactly("Bella", "Buddy", "Luna", "Max");
     }
 
     @Test
@@ -121,7 +121,7 @@ class AnimalSorterTest {
     void shouldSortByIntakeDateAscending() {
         // TODO: Call sorter.sortByIntakeDate with [buddy, luna, max, bella]
         // TODO: Verify order by date: bella (Jan 5), luna (Jan 10), buddy (Jan 15), max (Jan 20)
-        List<Animal> result = sorter.sortByIntakeDate(List.of(buddy,luna,max,bella));
+        List<Animal> result = sorter.sortByIntakeDate(List.of(buddy, luna, max, bella));
         assertThat(result)
                 .extracting(Animal::getName)
                 .containsExactly("Bella", "Luna", "Buddy", "Max");
@@ -136,7 +136,7 @@ class AnimalSorterTest {
         // TODO: Call sorter.sortBySpeciesThenAgeDescending with [buddy, luna, max, bella]
         // TODO: Expected order: Cat group (Luna age 2, Bella age 1), Dog group (Max age 5, Buddy age 3)
         // TODO: Verify with extracting(Animal::getName).containsExactly(...)
-        List<Animal> result = sorter.sortBySpeciesThenAgeDescending(List.of(buddy,luna,max,bella));
+        List<Animal> result = sorter.sortBySpeciesThenAgeDescending(List.of(buddy, luna, max, bella));
         assertThat(result)
                 .extracting(Animal::getName)
                 .containsExactly("Luna", "Bella", "Max", "Buddy");

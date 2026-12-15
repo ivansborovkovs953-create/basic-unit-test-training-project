@@ -9,7 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -20,13 +19,13 @@ import static org.mockito.Mockito.*;
 
 /**
  * Task 7: Mocking a dependency
- *
+ * <p>
  * Practice:
  * - @Mock and @InjectMocks
  * - when(...).thenReturn(...)
  * - verify(...) and verify(..., never())
  * - Testing with mocked dependencies
- *
+ * <p>
  * Instructions:
  * Write tests for IntakeService. The AnimalRepository is mocked — you control what it returns.
  * Focus on verifying that IntakeService calls the repository correctly.
@@ -74,7 +73,7 @@ class IntakeServiceTest {
             // TODO: Verify that repository.save(any()) was NEVER called
             assertThrows(
                     NullPointerException.class,
-                    ()->service.intake(null)
+                    () -> service.intake(null)
             );
 
             verify(repository, never()).save(any());
@@ -91,7 +90,7 @@ class IntakeServiceTest {
 
             assertThrows(
                     IllegalArgumentException.class,
-                    ()->service.intake(invalid)
+                    () -> service.intake(invalid)
             );
             verify(repository, never()).save(any());
         }
@@ -141,7 +140,7 @@ class IntakeServiceTest {
             // TODO: Verify repository.findByName(any()) was NEVER called
             assertThrows(
                     IllegalArgumentException.class,
-                    ()->service.findByName(""));
+                    () -> service.findByName(""));
 
             verify(repository, never()).findByName(any());
         }
@@ -208,7 +207,7 @@ class IntakeServiceTest {
             // TODO: Assert result equals 3
 
             when(repository.findAll())
-                    .thenReturn(List.of(buddy,buddy,buddy));
+                    .thenReturn(List.of(buddy, buddy, buddy));
 
             int result = service.count();
 
