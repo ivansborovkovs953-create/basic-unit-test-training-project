@@ -11,16 +11,16 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Stretch goal: Testing file output
- *
+ * <p>
  * Practice:
  * - Writing to temp files and reading them back
  * - String content assertions
  * - Cleanup with Files.deleteIfExists
- *
+ * <p>
  * Instructions:
  * These tests verify that AnimalReportWriter produces correct output.
  * This task is optional — attempt it after completing tasks 1–6.
@@ -39,6 +39,20 @@ class AnimalReportWriterTest {
         // TODO: Read the file content: String content = Files.readString(output, StandardCharsets.UTF_8);
         // TODO: Assert content contains "Total animals: 3"
         // TODO: Clean up: Files.deleteIfExists(output)
+
+        List<Animal> animals = List.of(
+                new Animal("Buddy", "Dog", 3, true, LocalDate.of(2026, 1, 15)),
+                new Animal("Luna", "Cat", 2, true, LocalDate.of(2026, 1, 10)),
+                new Animal("Max", "Dog", 5, false, LocalDate.of(2026, 1, 20))
+        );
+        Path output = Files.createTempFile("report-test", ".txt");
+        try {
+            writer.writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+            assertThat(content).contains("Total animals: 3");
+        } finally {
+            Files.deleteIfExists(output);
+        }
     }
 
     @Test
@@ -48,6 +62,23 @@ class AnimalReportWriterTest {
         // TODO: Write report to temp file
         // TODO: Read content and verify "Cat:" appears before "Dog:" (alphabetical)
         // TODO: Verify vaccinated counts are correct
+
+        List<Animal> animals = List.of(
+                new Animal("Buddy", "Dog", 3, true, LocalDate.of(2026, 1, 15)),
+                new Animal("Max", "Dog", 5, false, LocalDate.of(2026, 1, 20)),
+                new Animal("Luna", "Cat", 2, true, LocalDate.of(2026, 1, 10))
+        );
+        Path output = Files.createTempFile("report-test", ".txt");
+        try {
+            writer.writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+
+            assertThat(content).containsSubsequence("Cat:", "Dog:");
+            assertThat(content).contains("Cat: 1 total, 1 vaccinated");
+            assertThat(content).contains("Dog: 2 total, 1 vaccinated");
+        } finally {
+            Files.deleteIfExists(output);
+        }
     }
 
     @Test
@@ -56,5 +87,20 @@ class AnimalReportWriterTest {
         // TODO: Create animals where Max (age 5) is the oldest Dog
         // TODO: Write report to temp file
         // TODO: Read content and verify it contains "Dog: Max (age 5)"
+
+        List<Animal> animals = List.of(
+                new Animal("Buddy", "Dog", 3, true, LocalDate.of(2026, 1, 15)),
+                new Animal("Max", "Dog", 5, false, LocalDate.of(2026, 1, 20)),
+                new Animal("Luna", "Cat", 2, true, LocalDate.of(2026, 1, 10))
+        );
+        Path output = Files.createTempFile("report-test", ".txt");
+        try {
+            writer.writeReport(animals, output);
+            String content = Files.readString(output, StandardCharsets.UTF_8);
+
+            assertThat(content).contains("Dog: Max (age 5)");
+        } finally {
+            Files.deleteIfExists(output);
+        }
     }
 }

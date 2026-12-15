@@ -1,0 +1,21 @@
+Task 8: Coverage Check
+
+Overall coverage: 81% lines (156/192) and 60% branches (56/92). All main task classes have 86% to 100% line coverage.
+
+1. Untested branches identified:
+a) AnimalCsvParser (80% branch coverage):
+In parseRow(), the species.isEmpty() condition was not tested (we only tested a missing name, not a missing species).
+In parseFile(), the header == null check for a completely empty file was not tested.
+
+b) IntakeService (87% branch coverage) and AnimalSorter (62% branch coverage):
+Null input checks were not covered, for example passing null to IntakeService.findByName() or null/empty lists in AnimalSorter.
+
+c) Animal and AnimalType in the model package:
+Standard methods like equals() and hashCode() in Animal (5% branch coverage) and the unused AnimalType enum (0%) were not tested.
+
+2. Decision and reasoning:
+Yes, writing tests for the untested branches in AnimalCsvParser, IntakeService, and AnimalSorter would catch real bugs. Without testing empty species or empty files, invalid CSV data could enter the system or crash the parser. Testing null checks is also useful to make sure the code throws expected validation exceptions instead of unexpected NullPointerExceptions.
+
+On the other hand, testing equals()/hashCode() in Animal or the unused AnimalType
+enum is not necessary because they do not contain business logic and would not catch
+real bugs.

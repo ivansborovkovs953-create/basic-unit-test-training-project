@@ -1,11 +1,20 @@
 package lv.bootcamp.shelter.task5;
 
+import lv.bootcamp.shelter.model.Animal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Task 5: Nested test classes for CSV parsing
@@ -42,6 +51,17 @@ class AnimalCsvParserTest {
             // TODO: Call parser.parseRow("Buddy,Dog,3,true,2026-01-15")
             // TODO: Assert the result isPresent()
             // TODO: Assert the animal's name is "Buddy", species is "Dog", age is 3, etc.
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,3,true,2026-01-15");
+
+            assertThat(result).isPresent();
+
+            Animal animal = result.get();
+            assertThat(animal.getName()).isEqualTo("Buddy");
+            assertThat(animal.getSpecies()).isEqualTo("Dog");
+            assertThat(animal.getAge()).isEqualTo(3);
+            assertThat(animal.isVaccinated()).isTrue();
+            assertThat(animal.getIntakeDate()).isEqualTo(LocalDate.of(2026, 1, 15));
+
         }
 
         @Test
@@ -49,6 +69,9 @@ class AnimalCsvParserTest {
         void shouldTrimWhitespace() {
             // TODO: Call parser.parseRow("  Buddy , Dog , 3 , true , 2026-01-15 ")
             // TODO: Assert the parsed name is "Buddy" (trimmed)
+            Optional<Animal> result = parser.parseRow("  Buddy , Dog , 3 , true , 2026-01-15 ");
+            Animal animal = result.get();
+            assertThat(animal.getName()).isEqualTo("Buddy");
         }
 
         @Test
@@ -56,6 +79,9 @@ class AnimalCsvParserTest {
         void shouldParseFalseVaccination() {
             // TODO: Parse a row with "false" for vaccinated
             // TODO: Assert animal.isVaccinated() == false
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,3,false,2026-01-15");
+            Animal animal = result.get();
+            assertThat(animal.isVaccinated()).isFalse();
         }
     }
 
@@ -68,6 +94,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForNull() {
             // TODO: Call parser.parseRow(null)
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow(null);
+            assertThat(result).isEmpty();
         }
 
         @Test
@@ -75,6 +103,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForBlank() {
             // TODO: Call parser.parseRow("   ")
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow("   ");
+            assertThat(result).isEmpty();
         }
 
         @Test
@@ -82,6 +112,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForTooFewFields() {
             // TODO: Call parser.parseRow("Buddy,Dog,3")
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,3");
+            assertThat(result).isEmpty();
         }
 
         @Test
@@ -89,6 +121,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForMissingName() {
             // TODO: Call parser.parseRow(",Dog,3,true,2026-01-15")
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow(",Dog,3,true,2026-01-15");
+            assertThat(result).isEmpty();
         }
 
         @Test
@@ -96,6 +130,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForBadAge() {
             // TODO: Call parser.parseRow("Buddy,Dog,old,true,2026-01-15")
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,old,true,2026-01-15");
+            assertThat(result).isEmpty();
         }
 
         @Test
@@ -103,6 +139,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForNegativeAge() {
             // TODO: Call parser.parseRow("Buddy,Dog,-1,true,2026-01-15")
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,-1,true,2026-01-15");
+            assertThat(result).isEmpty();
         }
 
         @Test
@@ -110,6 +148,8 @@ class AnimalCsvParserTest {
         void shouldReturnEmptyForBadDate() {
             // TODO: Call parser.parseRow("Buddy,Dog,3,true,not-a-date")
             // TODO: Assert result isEmpty()
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,3,true,not-a-date");
+            assertThat(result).isEmpty();
         }
     }
 
@@ -122,6 +162,9 @@ class AnimalCsvParserTest {
         void shouldTreatNonTrueAsFalse() {
             // TODO: Parse a row with vaccinated="maybe"
             // TODO: Assert isVaccinated() returns false (Boolean.parseBoolean behavior)
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,3,maybe,2026-01-15");
+            Animal animal = result.get();
+            assertThat(animal.isVaccinated()).isFalse();
         }
 
         @Test
@@ -129,6 +172,10 @@ class AnimalCsvParserTest {
         void shouldAcceptAgeZero() {
             // TODO: Parse a row with age=0
             // TODO: Assert result isPresent() and age is 0
+            Optional<Animal> result = parser.parseRow("Buddy,Dog,0,true,2026-01-15");
+            assertThat(result).isPresent();
+            Animal animal = result.get();
+            assertThat(animal.getAge()).isEqualTo(0);
         }
     }
 
@@ -148,6 +195,25 @@ class AnimalCsvParserTest {
             // TODO: Assert result.animals() has size 3
             // TODO: Assert result.skippedRows() == 1
             // TODO: Clean up: Files.deleteIfExists(tempFile)
+            String content = """
+                    name,species,age,vaccinated,intakeDate
+                    Buddy,Dog,3,true,2026-01-15
+                    Luna,Cat,2,true,2026-01-10
+                    Max,Dog,5,false,2026-01-20
+                    BrokenRow,OnlyTwoColumns
+                    """;
+
+            Path tempFile = Files.createTempFile("test-intake", ".csv");
+            try {
+                Files.writeString(tempFile, content, StandardCharsets.UTF_8);
+                var result = parser.parseFile(tempFile);
+
+                assertThat(result.animals()).hasSize(3);
+                assertThat(result.skippedRows()).isEqualTo(1);
+            } finally {
+                Files.deleteIfExists(tempFile);
+            }
+
         }
 
         @Test
@@ -156,6 +222,19 @@ class AnimalCsvParserTest {
             // TODO: Create a temp file with just "name,species,age,vaccinated,intakeDate"
             // TODO: Call parser.parseFile(tempFile)
             // TODO: Assert result.animals() is empty and skippedRows == 0
+            String content = "name,species,age,vaccinated,intakeDate";
+
+            Path tempFile = Files.createTempFile("test-intake", ".csv");
+
+            try {
+                Files.writeString(tempFile, content, StandardCharsets.UTF_8);
+                var result = parser.parseFile(tempFile);
+
+                assertThat(result.animals()).isEmpty();
+                assertThat(result.skippedRows()).isZero();
+            } finally {
+                Files.deleteIfExists(tempFile);
+            }
         }
 
         @Test
@@ -163,6 +242,10 @@ class AnimalCsvParserTest {
         void shouldThrowForMissingFile() {
             // TODO: Call parser.parseFile(Path.of("does-not-exist.csv"))
             // TODO: Assert it throws IOException
+            assertThrows(
+                    IOException.class,
+                    () -> parser.parseFile(Path.of("does-not-exist.csv"))
+            );
         }
     }
 }
